@@ -36,3 +36,16 @@ export enum Pins {
   Default = 'img/pin.svg',
   Active = 'img/pin-active.svg',
 }
+
+/**
+ * Перечесление городов.
+ * Содержит параметры, обозначающие наименование городов.
+ */
+export const CITIES = [
+  'Paris',
+  'Cologne',
+  'Brussels',
+  'Amsterdam',
+  'Hamburg',
+  'Dusseldorf',
+] as const;

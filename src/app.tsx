@@ -12,17 +12,17 @@ type AppScreenProps = {
   offers: Offers;
 }
 
-function App({offers}: AppScreenProps): JSX.Element {
+function App({ offers }: AppScreenProps): JSX.Element {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path={AppRoute.Home} element={<Home offers={offers} />} />
+        <Route path={AppRoute.Home} element={<Home />} />
         <Route path={AppRoute.Login} element={<Login />} />
         <Route
           path={AppRoute.Favorites}
           element={
             <PrivateRoute
-              authorizationStatus={AuthorizationStatus.Auth} // пока не авторизован по дефолту
+              authorizationStatus={AuthorizationStatus.Auth}
             >
               <Favorites offers={offers} />
             </PrivateRoute>
@@ -32,7 +32,6 @@ function App({offers}: AppScreenProps): JSX.Element {
         <Route path={AppRoute.NotFound} element={<NotFound />} />
       </Routes>
     </BrowserRouter>
-    //<MainPage offersCount={offersCount} />
   );
 }
 
