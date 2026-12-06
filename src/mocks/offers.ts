@@ -92,5 +92,28 @@ export const offers: Offers = [
     isPremium: true,
     rating: 5,
     previewImage: 'img/apartment-03.jpg'
+  },
+  {
+    id: 'd05e7d7h-36e3-6d33-cad4-60h0h4d3f533',
+    title: 'Nice, cozy, warm big bed apartment',
+    type: 'apartment',
+    price: 180,
+    city: {
+      name: 'Paris',
+      location: {
+        latitude: 52.3809553943508,
+        longitude: 4.939309666406198,
+        zoom: 8
+      }
+    },
+    location: {
+      latitude: 52.3809553943508,
+      longitude: 4.939309666406198,
+      zoom: 8
+    },
+    isFavorite: false,
+    isPremium: true,
+    rating: 5,
+    previewImage: 'img/apartment-03.jpg'
   }
 ];
