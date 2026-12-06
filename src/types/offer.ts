@@ -1,3 +1,5 @@
+import { User } from './review';
+
 export type Location = {
   latitude: number;
   longitude: number;
@@ -20,6 +22,16 @@ export type Offer = {
   isPremium: boolean;
   rating: number;
   previewImage: string;
+};
+
+export type FullOffer = Offer & {
+  description: string;
+  bedrooms: number;
+  goods: string[];
+  host: User;
+  images: string[];
+  maxAdults: number;
+  location: Location;
 };
 
 export type Offers = Offer[];

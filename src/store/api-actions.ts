@@ -3,9 +3,10 @@ import { AxiosInstance } from 'axios';
 import { AuthorizationStatus } from '../const';
 import { saveToken } from '../services/token';
 import { AuthData, AuthInfo } from '../types/auth';
-import { Offers } from '../types/offer';
+import { FullOffer, Offers } from '../types/offer';
 import { requireAuthorization, setUserEmail } from './action';
 import { AppDispatch, RootState } from './index';
+import { NewReviewData, Review } from '../types/review';
 
 type ThunkConfig = {
   dispatch: AppDispatch;
@@ -20,6 +21,40 @@ export const fetchOffersAction = createAsyncThunk<Offers, undefined, ThunkConfig
     return data;
   }
 );
+
+export const fetchOfferDetailsAction = createAsyncThunk<
+  {
+    offer: FullOffer;
+    nearbyOffers: Offers;
+    reviews: Review[];
+  },
+  string,
+  ThunkConfig
+>('offer/fetchDetails', async (offerId, { extra: api }) => {
+  const [offerResponse, nearbyResponse, reviewsResponse] = await Promise.all([
+    api.get<FullOffer>(`/offers/${offerId}`),
+    api.get<Offers>(`/offers/${offerId}/nearby`),
+    api.get<Review[]>(`/comments/${offerId}`),
+  ]);
+
+  return {
+    offer: offerResponse.data,
+    nearbyOffers: nearbyResponse.data,
+    reviews: reviewsResponse.data,
+  };
+});
+
+export const postReviewAction = createAsyncThunk<
+  Review,
+  NewReviewData,
+  ThunkConfig
+>('offer/postReview', async ({ offerId, comment, rating }, { extra: api }) => {
+  const { data } = await api.post<Review>(`/comments/${offerId}`, {
+    comment,
+    rating,
+  });
+  return data;
+});
 
 export const checkAuthAction = createAsyncThunk<void, undefined, ThunkConfig>(
   'user/checkAuth',
