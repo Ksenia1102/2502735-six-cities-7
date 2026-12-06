@@ -1,8 +1,9 @@
 import { createReducer } from '@reduxjs/toolkit';
-import { Offers } from '../types/offer';
 import { AuthorizationStatus } from '../const';
+import { FullOffer, Offers } from '../types/offer';
+import { Review } from '../types/review';
 import { changeCity, fillOffers, requireAuthorization, setUserEmail } from './action';
-import { fetchOffersAction } from './api-actions';
+import { checkAuthAction, fetchOfferDetailsAction, fetchOffersAction, loginAction, postReviewAction } from './api-actions';
 
 type InitialState = {
   city: string;
@@ -11,6 +12,12 @@ type InitialState = {
   hasError: boolean;
   authorizationStatus: AuthorizationStatus;
   userEmail: string | null;
+  activeOffer: FullOffer | null;
+  nearbyOffers: Offers;
+  reviews: Review[];
+  isOfferLoading: boolean;
+  isOfferNotFound: boolean;
+  isCommentSending: boolean;
 };
 
 const initialState: InitialState = {
@@ -20,6 +27,12 @@ const initialState: InitialState = {
   hasError: false,
   authorizationStatus: AuthorizationStatus.Unknown,
   userEmail: null,
+  activeOffer: null,
+  nearbyOffers: [],
+  reviews: [],
+  isOfferLoading: false,
+  isOfferNotFound: false,
+  isCommentSending: false,
 };
 
 const reducer = createReducer(initialState, (builder) => {
@@ -47,6 +60,35 @@ const reducer = createReducer(initialState, (builder) => {
     })
     .addCase(setUserEmail, (state, action) => {
       state.userEmail = action.payload;
+    })
+    .addCase(checkAuthAction.fulfilled, () => {})
+    .addCase(loginAction.fulfilled, () => {})
+    .addCase(fetchOfferDetailsAction.pending, (state) => {
+      state.isOfferLoading = true;
+      state.isOfferNotFound = false;
+      state.activeOffer = null;
+      state.nearbyOffers = [];
+      state.reviews = [];
+    })
+    .addCase(fetchOfferDetailsAction.fulfilled, (state, action) => {
+      state.activeOffer = action.payload.offer;
+      state.nearbyOffers = action.payload.nearbyOffers;
+      state.reviews = action.payload.reviews;
+      state.isOfferLoading = false;
+    })
+    .addCase(fetchOfferDetailsAction.rejected, (state) => {
+      state.isOfferLoading = false;
+      state.isOfferNotFound = true;
+    })
+    .addCase(postReviewAction.pending, (state) => {
+      state.isCommentSending = true;
+    })
+    .addCase(postReviewAction.fulfilled, (state, action) => {
+      state.reviews.push(action.payload);
+      state.isCommentSending = false;
+    })
+    .addCase(postReviewAction.rejected, (state) => {
+      state.isCommentSending = false;
     });
 });
 
