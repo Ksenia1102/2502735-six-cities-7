@@ -4,7 +4,7 @@ import Favorites from './pages/favorites/favorites';
 import Offer from './pages/offer/offer';
 import NotFound from './pages/not-found/not-found';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import {AppRoute, AuthorizationStatus} from './const';
+import {AppRoute} from './const';
 import PrivateRoute from './router/private-route';
 import { useAppSelector } from './hooks/use-store';
 
@@ -19,9 +19,7 @@ function App(): JSX.Element {
         <Route
           path={AppRoute.Favorites}
           element={
-            <PrivateRoute
-              authorizationStatus={AuthorizationStatus.Auth}
-            >
+            <PrivateRoute>
               <Favorites offers={offers} />
             </PrivateRoute>
           }
