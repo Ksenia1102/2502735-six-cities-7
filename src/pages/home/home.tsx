@@ -1,10 +1,11 @@
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import CitiesList from '../../components/cities-list/cities-list';
 import OfferList from '../../components/offer-list/offer-list';
 import Spinner from '../../components/spinner/spinner';
 import SortOptions, { SortType } from '../../components/sort-options/sort-options';
 import Map from '../../components/map/map';
-import { CITIES } from '../../const';
+import { AppRoute, AuthorizationStatus, CITIES } from '../../const';
 import { useAppDispatch, useAppSelector } from '../../hooks/use-store';
 import { changeCity } from '../../store/action';
 import sortOffers from '../../utils/sort-offers';
@@ -16,6 +17,8 @@ function Home(): JSX.Element {
   const activeCity = useAppSelector((state) => state.city);
   const offers = useAppSelector((state) => state.offers);
   const hasError = useAppSelector((state) => state.hasError);
+  const authorizationStatus = useAppSelector((state) => state.authorizationStatus);
+  const userEmail = useAppSelector((state) => state.userEmail);
 
   const [activeSort, setActiveSort] = useState<SortType>('Popular');
   const [selectedPoint, setSelectedPoint] = useState<string | null>(null);
@@ -40,20 +43,39 @@ function Home(): JSX.Element {
               </a>
             </div>
             <nav className="header__nav">
-              <ul className="header__nav-list">
-                <li className="header__nav-item user">
-                  <a className="header__nav-link header__nav-link--profile" href="#">
-                    <div className="header__avatar-wrapper user__avatar-wrapper"></div>
-                    <span className="header__user-name user__name">Oliver.conner@gmail.com</span>
-                    <span className="header__favorite-count">3</span>
-                  </a>
-                </li>
-                <li className="header__nav-item">
-                  <a className="header__nav-link" href="#">
-                    <span className="header__signout">Sign out</span>
-                  </a>
-                </li>
-              </ul>
+              {authorizationStatus === AuthorizationStatus.Auth ? (
+                <ul className="header__nav-list">
+                  <li className="header__nav-item user">
+                    <Link
+                      className="header__nav-link header__nav-link--profile"
+                      to={AppRoute.Favorites}
+                    >
+                      <div className="header__avatar-wrapper user__avatar-wrapper"></div>
+                      <span className="header__user-name user__name">
+                        {userEmail ?? 'User'}
+                      </span>
+                      <span className="header__favorite-count">3</span>
+                    </Link>
+                  </li>
+                  <li className="header__nav-item">
+                    <a className="header__nav-link" href="#">
+                      <span className="header__signout">Sign out</span>
+                    </a>
+                  </li>
+                </ul>
+              ) : (
+                <ul className="header__nav-list">
+                  <li className="header__nav-item user">
+                    <Link
+                      className="header__nav-link header__nav-link--profile"
+                      to={AppRoute.Login}
+                    >
+                      <div className="header__avatar-wrapper user__avatar-wrapper"></div>
+                      <span className="header__login">Sign in</span>
+                    </Link>
+                  </li>
+                </ul>
+              )}
             </nav>
           </div>
         </div>
