@@ -90,7 +90,7 @@ export const offers: Offers = [
     },
     isFavorite: false, // Не в избранном (останется только на главной)
     isPremium: true,
-    rating: 5,
+    rating: 2,
     previewImage: 'img/apartment-03.jpg'
   },
   {
@@ -113,7 +113,7 @@ export const offers: Offers = [
     },
     isFavorite: false,
     isPremium: true,
-    rating: 5,
+    rating: 2,
     previewImage: 'img/apartment-03.jpg'
   }
 ];
