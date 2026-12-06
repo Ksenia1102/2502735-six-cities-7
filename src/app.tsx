@@ -6,13 +6,11 @@ import NotFound from './pages/not-found/not-found';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import {AppRoute, AuthorizationStatus} from './const';
 import PrivateRoute from './router/private-route';
-import { Offers } from './types/offer';
+import { useAppSelector } from './hooks/use-store';
 
-type AppScreenProps = {
-  offers: Offers;
-}
+function App(): JSX.Element {
+  const offers = useAppSelector((state) => state.offers);
 
-function App({ offers }: AppScreenProps): JSX.Element {
   return (
     <BrowserRouter>
       <Routes>

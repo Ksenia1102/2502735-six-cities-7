@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import CitiesList from '../../components/cities-list/cities-list';
 import OfferList from '../../components/offer-list/offer-list';
+import Spinner from '../../components/spinner/spinner';
 import SortOptions, { SortType } from '../../components/sort-options/sort-options';
 import Map from '../../components/map/map';
 import { CITIES } from '../../const';
@@ -9,9 +10,12 @@ import { changeCity } from '../../store/action';
 import sortOffers from '../../utils/sort-offers';
 
 function Home(): JSX.Element {
+
   const dispatch = useAppDispatch();
+  const isOffersLoading = useAppSelector((state) => state.isOffersLoading);
   const activeCity = useAppSelector((state) => state.city);
   const offers = useAppSelector((state) => state.offers);
+  const hasError = useAppSelector((state) => state.hasError);
 
   const [activeSort, setActiveSort] = useState<SortType>('Popular');
   const [selectedPoint, setSelectedPoint] = useState<string | null>(null);
@@ -73,10 +77,16 @@ function Home(): JSX.Element {
                 activeSort={activeSort}
                 onSortChange={setActiveSort}
               />
-              <OfferList
-                offers={sortedOffers}
-                onOfferHover={setSelectedPoint}
-              />
+              {isOffersLoading && <Spinner />}
+              {hasError && !isOffersLoading && (
+                <p>Не удалось загрузить предложения. Попробуйте обновить страницу позже.</p>
+              )}
+              {!isOffersLoading && !hasError && (
+                <OfferList
+                  offers={sortedOffers}
+                  onOfferHover={setSelectedPoint}
+                />
+              )}
             </section>
             <div className="cities__right-section">
               <Map city={city} points={points} selectedPoint={selectedPoint} />
