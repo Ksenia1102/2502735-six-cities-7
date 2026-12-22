@@ -2,7 +2,8 @@ import { createReducer } from '@reduxjs/toolkit';
 import { FullOffer, Offers } from '../../types/offer';
 import { Review } from '../../types/review';
 import { changeCity, fillOffers } from '../action';
-import { fetchOfferDetailsAction, fetchOffersAction, postReviewAction } from '../api-actions';
+import { fetchOfferDetailsAction, fetchOffersAction, postReviewAction, changeFavoriteStatusAction } from '../api-actions';
+import { StatusCodes } from 'http-status-codes';
 
 type OffersState = {
   city: string;
@@ -14,6 +15,7 @@ type OffersState = {
   reviews: Review[];
   isOfferLoading: boolean;
   isOfferNotFound: boolean;
+  hasOfferError: boolean;
 };
 
 const initialState: OffersState = {
@@ -26,6 +28,7 @@ const initialState: OffersState = {
   reviews: [],
   isOfferLoading: false,
   isOfferNotFound: false,
+  hasOfferError: false
 };
 
 const offersReducer = createReducer(initialState, (builder) => {
@@ -54,6 +57,7 @@ const offersReducer = createReducer(initialState, (builder) => {
       state.activeOffer = null;
       state.nearbyOffers = [];
       state.reviews = [];
+      state.hasOfferError = false;
     })
     .addCase(fetchOfferDetailsAction.fulfilled, (state, action) => {
       state.activeOffer = action.payload.offer;
@@ -61,9 +65,27 @@ const offersReducer = createReducer(initialState, (builder) => {
       state.reviews = action.payload.reviews;
       state.isOfferLoading = false;
     })
-    .addCase(fetchOfferDetailsAction.rejected, (state) => {
+    .addCase(fetchOfferDetailsAction.rejected, (state, action) => {
       state.isOfferLoading = false;
-      state.isOfferNotFound = true;
+
+      if (action.payload === StatusCodes.NOT_FOUND) {
+        state.isOfferNotFound = true;
+      } else {
+        state.hasOfferError = true;
+      }
+    })
+    .addCase(changeFavoriteStatusAction.fulfilled, (state, action) => {
+      const { offerId, isFavorite } = action.payload;
+
+      [...state.offers, ...state.nearbyOffers].forEach((offer) => {
+        if (offer.id === offerId) {
+          offer.isFavorite = isFavorite;
+        }
+      });
+
+      if (state.activeOffer && state.activeOffer.id === offerId) {
+        state.activeOffer.isFavorite = isFavorite;
+      }
     })
     .addCase(postReviewAction.fulfilled, (state, action) => {
       state.reviews.push(action.payload);

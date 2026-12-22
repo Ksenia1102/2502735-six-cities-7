@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link, Navigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import ReviewsList from '../../components/reviews-list/reviews-list';
 import CommentForm from '../../components/comment-form/comment-form';
 import Map from '../../components/map/map';
 import OfferList from '../../components/offer-list/offer-list';
 import Spinner from '../../components/spinner/spinner';
-import { AppRoute, AuthorizationStatus } from '../../const';
+import { AuthorizationStatus } from '../../const';
 import { useAppDispatch, useAppSelector } from '../../hooks/use-store';
 import { fetchOfferDetailsAction } from '../../store/api-actions';
-import { selectActiveOffer, selectAuthorizationStatus, selectIsOfferLoading, selectIsOfferNotFound, selectNearbyOffers, selectReviews, selectUserEmail, } from '../../store/selectors';
+import { selectActiveOffer, selectAuthorizationStatus, selectIsOfferLoading, selectIsOfferNotFound, selectNearbyOffers, selectReviews, selectHasOfferError } from '../../store/selectors';
+import NotFound from '../not-found/not-found';
+import Header from '../../components/header/header';
+import FavoriteButton from '../../components/favorite-button/favorite-button';
 
 function Offer(): JSX.Element {
   const { id } = useParams<{ id: string }>();
@@ -16,13 +19,13 @@ function Offer(): JSX.Element {
   const [selectedPoint] = useState<string | null>(null);
 
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
-  const userEmail = useAppSelector(selectUserEmail);
 
   const activeOffer = useAppSelector(selectActiveOffer);
   const nearbyOffers = useAppSelector(selectNearbyOffers);
   const reviews = useAppSelector(selectReviews);
   const isOfferLoading = useAppSelector(selectIsOfferLoading);
   const isOfferNotFound = useAppSelector(selectIsOfferNotFound);
+  const hasOfferError = useAppSelector(selectHasOfferError);
 
   useEffect(() => {
     if (id) {
@@ -31,7 +34,11 @@ function Offer(): JSX.Element {
   }, [dispatch, id]);
 
   if (!id || isOfferNotFound) {
-    return <Navigate to={AppRoute.NotFound} />;
+    return <NotFound />;
+  }
+
+  if (hasOfferError) {
+    return <p>Не удалось загрузить предложение. Попробуйте обновить страницу позже.</p>;
   }
 
   if (isOfferLoading || !activeOffer) {
@@ -48,35 +55,7 @@ function Offer(): JSX.Element {
 
   return (
     <div className="page">
-      <header className="header">
-        <div className="container">
-          <div className="header__wrapper">
-            <div className="header__left">
-              <Link className="header__logo-link" to={AppRoute.Home}>
-                <img className="header__logo" src="img/logo.svg" alt="6 cities logo" width="81" height="41" />
-              </Link>
-            </div>
-            <nav className="header__nav">
-              <ul className="header__nav-list">
-                <li className="header__nav-item user">
-                  <a className="header__nav-link header__nav-link--profile" href="#">
-                    <div className="header__avatar-wrapper user__avatar-wrapper"></div>
-                    <span className="header__user-name user__name">
-                      {userEmail ?? 'User'}
-                    </span>
-                    <span className="header__favorite-count">3</span>
-                  </a>
-                </li>
-                <li className="header__nav-item">
-                  <a className="header__nav-link" href="#">
-                    <span className="header__signout">Sign out</span>
-                  </a>
-                </li>
-              </ul>
-            </nav>
-          </div>
-        </div>
-      </header>
+      <Header></Header>
       <main className="page__main page__main--property">
         <section className="offer">
           <div className="offer__gallery-container container">
@@ -101,12 +80,7 @@ function Offer(): JSX.Element {
               )}
               <div className="offer__name-wrapper">
                 <h1 className="offer__name">{activeOffer.title}</h1>
-                <button className="offer__bookmark-button button" type="button">
-                  <svg className="offer__bookmark-icon" width="31" height="33">
-                    <use xlinkHref="#icon-bookmark"></use>
-                  </svg>
-                  <span className="visually-hidden">To bookmarks</span>
-                </button>
+                <FavoriteButton offerId={activeOffer.id} isFavorite={activeOffer.isFavorite} block="offer" width={31} height={33} />
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">
