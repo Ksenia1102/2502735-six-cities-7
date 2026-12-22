@@ -1,9 +1,9 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import { AxiosInstance } from 'axios';
+import { AxiosError, AxiosInstance } from 'axios';
 import { AuthorizationStatus } from '../const';
-import { saveToken } from '../services/token';
+import { saveToken, dropToken } from '../services/token';
 import { AuthData, AuthInfo } from '../types/auth';
-import { FullOffer, Offers } from '../types/offer';
+import { FullOffer, Offers, FavoriteStatus } from '../types/offer';
 import { requireAuthorization, setUserEmail } from './action';
 import { AppDispatch, RootState } from './index';
 import { NewReviewData, Review } from '../types/review';
@@ -30,18 +30,23 @@ export const fetchOfferDetailsAction = createAsyncThunk<
   },
   string,
   ThunkConfig
->('offer/fetchDetails', async (offerId, { extra: api }) => {
-  const [offerResponse, nearbyResponse, reviewsResponse] = await Promise.all([
-    api.get<FullOffer>(`/offers/${offerId}`),
-    api.get<Offers>(`/offers/${offerId}/nearby`),
-    api.get<Review[]>(`/comments/${offerId}`),
-  ]);
+>('offer/fetchDetails', async (offerId, { extra: api, rejectWithValue }) => {
+  try {
+    const offerResponse = await api.get<FullOffer>(`/offers/${offerId}`);
+    const [nearbyResponse, reviewsResponse] = await Promise.all([
+      api.get<Offers>(`/offers/${offerId}/nearby`),
+      api.get<Review[]>(`/comments/${offerId}`),
+    ]);
 
-  return {
-    offer: offerResponse.data,
-    nearbyOffers: nearbyResponse.data,
-    reviews: reviewsResponse.data,
-  };
+    return {
+      offer: offerResponse.data,
+      nearbyOffers: nearbyResponse.data,
+      reviews: reviewsResponse.data,
+    };
+  } catch (error) {
+    const axiosError = error as AxiosError;
+    return rejectWithValue(axiosError.response?.status);
+  }
 });
 
 export const postReviewAction = createAsyncThunk<
@@ -56,6 +61,30 @@ export const postReviewAction = createAsyncThunk<
   return data;
 });
 
+export const fetchFavoritesAction = createAsyncThunk<Offers, undefined, ThunkConfig>(
+  'favorites/fetchFavorites',
+  async (_arg, { extra: api }) => {
+    const { data } = await api.get<Offers>('/favorite');
+    return data;
+  }
+);
+
+export const changeFavoriteStatusAction = createAsyncThunk<FavoriteStatus, FavoriteStatus, ThunkConfig>(
+  'favorites/changeStatus',
+  async ({ offerId, isFavorite }, { dispatch, extra: api }) => {
+    let status = 0;
+
+    if (isFavorite) {
+      status = 1;
+    }
+
+    await api.post(`/favorite/${offerId}/${status}`);
+    void dispatch(fetchFavoritesAction());
+
+    return { offerId, isFavorite };
+  }
+);
+
 export const checkAuthAction = createAsyncThunk<void, undefined, ThunkConfig>(
   'user/checkAuth',
   async (_arg, { dispatch, extra: api }) => {
@@ -63,6 +92,7 @@ export const checkAuthAction = createAsyncThunk<void, undefined, ThunkConfig>(
       const { data } = await api.get<AuthInfo>('/login');
       dispatch(requireAuthorization(AuthorizationStatus.Auth));
       dispatch(setUserEmail(data.email));
+      void dispatch(fetchFavoritesAction());
     } catch {
       dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
       dispatch(setUserEmail(null));
@@ -77,5 +107,21 @@ export const loginAction = createAsyncThunk<void, AuthData, ThunkConfig>(
     saveToken(data.token);
     dispatch(setUserEmail(data.email));
     dispatch(requireAuthorization(AuthorizationStatus.Auth));
+    void dispatch(fetchOffersAction());
+    void dispatch(fetchFavoritesAction());
+  }
+);
+
+export const logoutAction = createAsyncThunk<void, undefined, ThunkConfig>(
+  'user/logout',
+  async (_arg, { dispatch, extra: api }) => {
+    try {
+      await api.delete('/logout');
+    } finally {
+      dropToken();
+      dispatch(setUserEmail(null));
+      dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
+      void dispatch(fetchOffersAction());
+    }
   }
 );

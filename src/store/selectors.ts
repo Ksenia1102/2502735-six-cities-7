@@ -45,3 +45,15 @@ export const makeSelectSortedCityOffers = () =>
     (cityOffers: Offers, sortType: SortType): Offers =>
       sortOffers(cityOffers, sortType)
   );
+
+export const selectHasOfferError = (state: RootState): boolean =>
+  state.offers.hasOfferError;
+
+export const selectFavorites = (state: RootState): Offers =>
+  state.favorites.favorites;
+
+export const selectIsFavoritesLoading = (state: RootState): boolean =>
+  state.favorites.isFavoritesLoading;
+
+export const selectHasFavoritesError = (state: RootState): boolean =>
+  state.favorites.hasFavoritesError;

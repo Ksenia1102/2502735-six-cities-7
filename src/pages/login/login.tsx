@@ -1,28 +1,33 @@
 import { FormEvent, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { AppRoute } from '../../const';
-import { useAppDispatch } from '../../hooks/use-store';
+import { Link, Navigate } from 'react-router-dom';
+import { AppRoute, AuthorizationStatus, CITIES } from '../../const';
+import { useAppDispatch, useAppSelector } from '../../hooks/use-store';
 import { loginAction } from '../../store/api-actions';
+import { changeCity } from '../../store/action';
+import Header from '../../components/header/header';
+import { selectAuthorizationStatus } from '../../store/selectors';
 
 function Login(): JSX.Element {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
-
+  const authorizationStatus = useAppSelector(selectAuthorizationStatus);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [randomCity] = useState(() => CITIES[Math.floor(Math.random() * CITIES.length)]);
 
   const submitForm = async () => {
     setErrorMessage(null);
 
-    if (!password.trim()) {
-      setErrorMessage('Пароль не должен быть пустым или состоять из пробелов.');
+    const hasLetter = /[a-zA-Z]/.test(password);
+    const hasDigit = /\d/.test(password);
+
+    if (!hasLetter || !hasDigit) {
+      setErrorMessage('Пароль должен содержать минимум одну букву и одну цифру.');
       return;
     }
 
     try {
       await dispatch(loginAction({ email, password })).unwrap();
-      navigate(AppRoute.Home);
     } catch {
       setErrorMessage('Не удалось войти. Проверьте email и пароль.');
     }
@@ -33,25 +38,17 @@ function Login(): JSX.Element {
     void submitForm();
   };
 
+  const handleCityClick = () => {
+    dispatch(changeCity(randomCity));
+  };
+
+  if (authorizationStatus === AuthorizationStatus.Auth) {
+    return <Navigate to={AppRoute.Home} />;
+  }
+
   return (
     <div className="page page--gray page--login">
-      <header className="header">
-        <div className="container">
-          <div className="header__wrapper">
-            <div className="header__left">
-              <Link className="header__logo-link" to={AppRoute.Home}>
-                <img
-                  className="header__logo"
-                  src="img/logo.svg"
-                  alt="6 cities logo"
-                  width="81"
-                  height="41"
-                />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
+      <Header hasNavigation={false} />
 
       <main className="page__main page__main--login">
         <div className="page__login-container container">
@@ -98,8 +95,8 @@ function Login(): JSX.Element {
           </section>
           <section className="locations locations--login locations--current">
             <div className="locations__item">
-              <Link className="locations__item-link" to={AppRoute.Home}>
-                <span>Paris</span>
+              <Link className="locations__item-link" to={AppRoute.Home} onClick={handleCityClick}>
+                <span>{randomCity}</span>
               </Link>
             </div>
           </section>
