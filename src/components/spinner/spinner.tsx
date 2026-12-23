@@ -11,7 +11,7 @@ function Spinner(): JSX.Element {
       role="status"
       aria-live="polite"
     >
-      <span>Загрузка...</span>
+      <span>Loading...</span>
     </div>
   );
 }

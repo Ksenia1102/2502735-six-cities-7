@@ -31,14 +31,11 @@ export type FullOffer = Offer & {
   host: User;
   images: string[];
   maxAdults: number;
-  location: Location;
 };
 
 export type Offers = Offer[];
 
 export type Point = Pick<Offer, 'id' | 'location'>;
-
-export type Points = Point[];
 
 export type FavoriteStatus = {
   offerId: string;

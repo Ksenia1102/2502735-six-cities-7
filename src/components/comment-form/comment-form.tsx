@@ -2,6 +2,7 @@ import { FormEvent, Fragment, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../hooks/use-store';
 import { postReviewAction } from '../../store/api-actions';
 import { selectIsCommentSending } from '../../store/selectors';
+import { MAX_COMMENT_LENGTH, MIN_COMMENT_LENGTH } from '../../const';
 
 type ReviewFormProps = {
   offerId: string;
@@ -23,8 +24,12 @@ function ReviewForm({ offerId }: ReviewFormProps): JSX.Element {
   const [comment, setComment] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const commentLength = comment.trim().length;
+  const isCommentLengthValid =
+    commentLength >= MIN_COMMENT_LENGTH && commentLength <= MAX_COMMENT_LENGTH;
+
   const isSubmitDisabled =
-    isCommentSending || rating === 0 || comment.trim().length < 50;
+    isCommentSending || rating === 0 || !isCommentLengthValid;
 
   const submitReview = async () => {
     setErrorMessage(null);
@@ -99,7 +104,7 @@ function ReviewForm({ offerId }: ReviewFormProps): JSX.Element {
         <p className="reviews__help">
           To submit review please make sure to set{' '}
           <span className="reviews__star">rating</span> and describe your stay
-          with at least <b className="reviews__text-amount">50 characters</b>.
+          with <b className="reviews__text-amount">from {MIN_COMMENT_LENGTH} to {MAX_COMMENT_LENGTH} characters</b>.
         </p>
         <button
           className="reviews__submit form__submit button"

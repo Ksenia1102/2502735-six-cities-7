@@ -1,4 +1,5 @@
 import { Review } from '../../types/review';
+import getRatingWidth from '../../utils/get-rating-width';
 
 type ReviewItemProps = {
   review: Review;
@@ -12,8 +13,6 @@ export default function ReviewItem({ review }: ReviewItemProps): JSX.Element {
     year: 'numeric',
   });
 
-  const ratingWidth = `${(rating / 5) * 100}%`;
-
   return (
     <li className="reviews__item">
       <div className="reviews__user user">
@@ -25,7 +24,7 @@ export default function ReviewItem({ review }: ReviewItemProps): JSX.Element {
       <div className="reviews__info">
         <div className="reviews__rating rating">
           <div className="reviews__stars rating__stars">
-            <span style={{ width: ratingWidth }}></span>
+            <span style={{ width: getRatingWidth(rating) }}></span>
             <span className="visually-hidden">Rating</span>
           </div>
         </div>

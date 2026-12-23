@@ -1,4 +1,6 @@
 import { memo } from 'react';
+import { AppRoute } from '../../const';
+import { Link } from 'react-router-dom';
 
 type CitiesListProps = {
   cities: readonly string[];
@@ -16,16 +18,13 @@ function CitiesList({ cities, activeCity, onCityChange }: CitiesListProps): JSX.
 
             return (
               <li key={city} className="locations__item">
-                <a
+                <Link
                   className={`locations__item-link tabs__item ${isActive ? 'tabs__item--active' : ''}`}
-                  href={`#${city.toLowerCase()}`}
-                  onClick={(evt) => {
-                    evt.preventDefault();
-                    onCityChange(city);
-                  }}
+                  to={AppRoute.Home}
+                  onClick={() => onCityChange(city)}
                 >
                   <span>{city}</span>
-                </a>
+                </Link>
               </li>
             );
           })}
@@ -35,4 +34,6 @@ function CitiesList({ cities, activeCity, onCityChange }: CitiesListProps): JSX.
   );
 }
 
-export default memo(CitiesList);
+const MemoizedCitiesList = memo(CitiesList);
+
+export default MemoizedCitiesList;
