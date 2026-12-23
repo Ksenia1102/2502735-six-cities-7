@@ -1,6 +1,6 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { AxiosError, AxiosInstance } from 'axios';
-import { AuthorizationStatus } from '../const';
+import { AuthorizationStatus, APIRoute, FavoriteStatusCode } from '../const';
 import { saveToken, dropToken } from '../services/token';
 import { AuthData, AuthInfo } from '../types/auth';
 import { FullOffer, Offers, FavoriteStatus } from '../types/offer';
@@ -17,7 +17,7 @@ type ThunkConfig = {
 export const fetchOffersAction = createAsyncThunk<Offers, undefined, ThunkConfig>(
   'offers/fetchOffers',
   async (_arg, { extra: api }) => {
-    const { data } = await api.get<Offers>('/offers');
+    const { data } = await api.get<Offers>(APIRoute.Offers);
     return data;
   }
 );
@@ -32,10 +32,10 @@ export const fetchOfferDetailsAction = createAsyncThunk<
   ThunkConfig
 >('offer/fetchDetails', async (offerId, { extra: api, rejectWithValue }) => {
   try {
-    const offerResponse = await api.get<FullOffer>(`/offers/${offerId}`);
+    const offerResponse = await api.get<FullOffer>(`${APIRoute.Offers}/${offerId}`);
     const [nearbyResponse, reviewsResponse] = await Promise.all([
-      api.get<Offers>(`/offers/${offerId}/nearby`),
-      api.get<Review[]>(`/comments/${offerId}`),
+      api.get<Offers>(`${APIRoute.Offers}/${offerId}/nearby`),
+      api.get<Review[]>(`${APIRoute.Comments}/${offerId}`),
     ]);
 
     return {
@@ -54,7 +54,7 @@ export const postReviewAction = createAsyncThunk<
   NewReviewData,
   ThunkConfig
 >('offer/postReview', async ({ offerId, comment, rating }, { extra: api }) => {
-  const { data } = await api.post<Review>(`/comments/${offerId}`, {
+  const { data } = await api.post<Review>(`${APIRoute.Comments}/${offerId}`, {
     comment,
     rating,
   });
@@ -64,7 +64,7 @@ export const postReviewAction = createAsyncThunk<
 export const fetchFavoritesAction = createAsyncThunk<Offers, undefined, ThunkConfig>(
   'favorites/fetchFavorites',
   async (_arg, { extra: api }) => {
-    const { data } = await api.get<Offers>('/favorite');
+    const { data } = await api.get<Offers>(APIRoute.Favorite);
     return data;
   }
 );
@@ -72,13 +72,13 @@ export const fetchFavoritesAction = createAsyncThunk<Offers, undefined, ThunkCon
 export const changeFavoriteStatusAction = createAsyncThunk<FavoriteStatus, FavoriteStatus, ThunkConfig>(
   'favorites/changeStatus',
   async ({ offerId, isFavorite }, { dispatch, extra: api }) => {
-    let status = 0;
+    let status = FavoriteStatusCode.Remove;
 
     if (isFavorite) {
-      status = 1;
+      status = FavoriteStatusCode.Add;
     }
 
-    await api.post(`/favorite/${offerId}/${status}`);
+    await api.post(`${APIRoute.Favorite}/${offerId}/${status}`);
     void dispatch(fetchFavoritesAction());
 
     return { offerId, isFavorite };
@@ -89,7 +89,7 @@ export const checkAuthAction = createAsyncThunk<void, undefined, ThunkConfig>(
   'user/checkAuth',
   async (_arg, { dispatch, extra: api }) => {
     try {
-      const { data } = await api.get<AuthInfo>('/login');
+      const { data } = await api.get<AuthInfo>(APIRoute.Login);
       dispatch(requireAuthorization(AuthorizationStatus.Auth));
       dispatch(setUserEmail(data.email));
       void dispatch(fetchFavoritesAction());
@@ -103,7 +103,7 @@ export const checkAuthAction = createAsyncThunk<void, undefined, ThunkConfig>(
 export const loginAction = createAsyncThunk<void, AuthData, ThunkConfig>(
   'user/login',
   async ({ email, password }, { dispatch, extra: api }) => {
-    const { data } = await api.post<AuthInfo>('/login', { email, password });
+    const { data } = await api.post<AuthInfo>(APIRoute.Login, { email, password });
     saveToken(data.token);
     dispatch(setUserEmail(data.email));
     dispatch(requireAuthorization(AuthorizationStatus.Auth));
@@ -116,7 +116,7 @@ export const logoutAction = createAsyncThunk<void, undefined, ThunkConfig>(
   'user/logout',
   async (_arg, { dispatch, extra: api }) => {
     try {
-      await api.delete('/logout');
+      await api.delete(APIRoute.Logout);
     } finally {
       dropToken();
       dispatch(setUserEmail(null));

@@ -1,22 +1,23 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import ReviewsList from '../../components/reviews-list/reviews-list';
 import CommentForm from '../../components/comment-form/comment-form';
 import Map from '../../components/map/map';
 import OfferList from '../../components/offer-list/offer-list';
 import Spinner from '../../components/spinner/spinner';
-import { AuthorizationStatus } from '../../const';
+import { AuthorizationStatus, MAX_IMAGES_COUNT, MAX_NEARBY_COUNT } from '../../const';
 import { useAppDispatch, useAppSelector } from '../../hooks/use-store';
 import { fetchOfferDetailsAction } from '../../store/api-actions';
-import { selectActiveOffer, selectAuthorizationStatus, selectIsOfferLoading, selectIsOfferNotFound, selectNearbyOffers, selectReviews, selectHasOfferError } from '../../store/selectors';
+import { selectActiveOffer, selectAuthorizationStatus, selectIsOfferLoading, selectIsOfferNotFound, selectNearbyOffers, selectReviews, selectHasOfferError, selectLatestReviews } from '../../store/selectors';
 import NotFound from '../not-found/not-found';
 import Header from '../../components/header/header';
 import FavoriteButton from '../../components/favorite-button/favorite-button';
+import capitalizeWord from '../../utils/capitalize-word';
+import getRatingWidth from '../../utils/get-rating-width';
 
 function Offer(): JSX.Element {
   const { id } = useParams<{ id: string }>();
   const dispatch = useAppDispatch();
-  const [selectedPoint] = useState<string | null>(null);
 
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
 
@@ -26,6 +27,7 @@ function Offer(): JSX.Element {
   const isOfferLoading = useAppSelector(selectIsOfferLoading);
   const isOfferNotFound = useAppSelector(selectIsOfferNotFound);
   const hasOfferError = useAppSelector(selectHasOfferError);
+  const latestReviews = useAppSelector(selectLatestReviews);
 
   useEffect(() => {
     if (id) {
@@ -46,7 +48,21 @@ function Offer(): JSX.Element {
   }
 
   const city = activeOffer.city.location;
-  const offersNear = nearbyOffers.slice(0, 3);
+  const offersNear = nearbyOffers.slice(0, MAX_NEARBY_COUNT);
+  const images = activeOffer.images.slice(0, MAX_IMAGES_COUNT);
+  const offerType = capitalizeWord(activeOffer.type);
+
+  let bedroomsText = 'Bedrooms';
+  let adultsText = 'adults';
+
+  if (activeOffer.bedrooms === 1) {
+    bedroomsText = 'Bedroom';
+  }
+
+  if (activeOffer.maxAdults === 1) {
+    adultsText = 'adult';
+  }
+
   const mapOffers = [activeOffer, ...offersNear];
   const points = mapOffers.map(({ id: offerId, location }) => ({
     id: offerId,
@@ -60,7 +76,7 @@ function Offer(): JSX.Element {
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              {activeOffer.images.map((imageUrl) => (
+              {images.map((imageUrl) => (
                 <div key={imageUrl} className="offer__image-wrapper">
                   <img
                     className="offer__image"
@@ -84,7 +100,7 @@ function Offer(): JSX.Element {
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">
-                  <span style={{ width: `${(activeOffer.rating / 5) * 100}%` }} >
+                  <span style={{ width: getRatingWidth(activeOffer.rating) }} >
                   </span>
                   <span className="visually-hidden">Rating</span>
                 </div>
@@ -94,13 +110,13 @@ function Offer(): JSX.Element {
               </div>
               <ul className="offer__features">
                 <li className="offer__feature offer__feature--entire">
-                  {activeOffer.type}
+                  {offerType}
                 </li>
                 <li className="offer__feature offer__feature--bedrooms">
-                  {activeOffer.bedrooms} Bedrooms
+                  {activeOffer.bedrooms} {bedroomsText}
                 </li>
                 <li className="offer__feature offer__feature--adults">
-                  Max {activeOffer.maxAdults} adults
+                  Max {activeOffer.maxAdults} {adultsText}
                 </li>
               </ul>
               <div className="offer__price">
@@ -151,7 +167,7 @@ function Offer(): JSX.Element {
                   Reviews &middot;{' '}
                   <span className="reviews__amount">{reviews.length}</span>
                 </h2>
-                <ReviewsList reviews={reviews} />
+                <ReviewsList reviews={latestReviews} />
                 {authorizationStatus === AuthorizationStatus.Auth && (
                   <CommentForm offerId={activeOffer.id} />
                 )}
@@ -159,7 +175,7 @@ function Offer(): JSX.Element {
             </div>
           </div>
           <section className="offer__map map">
-            <Map city={city} points={points} selectedPoint={selectedPoint} />
+            <Map city={city} points={points} selectedPoint={activeOffer.id} />
           </section>
         </section>
         <div className="container">
@@ -167,9 +183,7 @@ function Offer(): JSX.Element {
             <h2 className="near-places__title">
               Other places in the neighbourhood
             </h2>
-            <div className="near-places__list places__list">
-              <OfferList offers={offersNear} />
-            </div>
+            <OfferList offers={offersNear} isNear />
           </section>
         </div>
       </main>

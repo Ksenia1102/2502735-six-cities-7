@@ -2,6 +2,10 @@ import { useEffect, useState, MutableRefObject, useRef } from 'react';
 import { Map, TileLayer } from 'leaflet';
 import { Location } from '../types/offer';
 
+const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const TILE_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
 function useMap(
   mapRef: MutableRefObject<HTMLElement | null>,
   city: Location,
@@ -19,13 +23,9 @@ function useMap(
         zoom: city.zoom,
       });
 
-      const layer = new TileLayer(
-        'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-        {
-          attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        }
-      );
+      const layer = new TileLayer(TILE_URL, {
+        attribution: TILE_ATTRIBUTION,
+      });
 
       instance.addLayer(layer);
       setMap(instance);

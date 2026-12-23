@@ -5,7 +5,7 @@ import Favorites from './pages/favorites/favorites';
 import Offer from './pages/offer/offer';
 import NotFound from './pages/not-found/not-found';
 import { AppRoute } from './const';
-import PrivateRoute from './router/private-route';
+import PrivateRoute from './components/private-route/private-route';
 
 function App(): JSX.Element {
   return (

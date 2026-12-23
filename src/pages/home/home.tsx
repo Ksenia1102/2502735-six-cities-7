@@ -2,9 +2,9 @@ import { useState, useCallback, useMemo } from 'react';
 import CitiesList from '../../components/cities-list/cities-list';
 import OfferList from '../../components/offer-list/offer-list';
 import Spinner from '../../components/spinner/spinner';
-import SortOptions, { SortType } from '../../components/sort-options/sort-options';
+import SortOptions from '../../components/sort-options/sort-options';
 import Map from '../../components/map/map';
-import { CITIES } from '../../const';
+import { CITIES, SortType } from '../../const';
 import { useAppDispatch, useAppSelector } from '../../hooks/use-store';
 import { changeCity } from '../../store/action';
 import { makeSelectSortedCityOffers, selectCity, selectCityOffers, selectHasError, selectIsOffersLoading, selectOffers } from '../../store/selectors';
@@ -19,7 +19,7 @@ function Home(): JSX.Element {
   const isOffersLoading = useAppSelector(selectIsOffersLoading);
   const hasError = useAppSelector(selectHasError);
 
-  const [activeSort, setActiveSort] = useState<SortType>('Popular');
+  const [activeSort, setActiveSort] = useState<SortType>(SortType.Popular);
   const [selectedPoint, setSelectedPoint] = useState<string | null>(null);
 
   const selectSortedOffers = useMemo(makeSelectSortedCityOffers, []);

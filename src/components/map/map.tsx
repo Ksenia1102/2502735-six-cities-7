@@ -1,14 +1,9 @@
 import { useRef, useEffect, memo } from 'react';
 import { Icon, Marker, layerGroup } from 'leaflet';
 import useMap from '../../hooks/use-map';
-import { Location } from '../../types/offer';
-import { Pins } from '../../const';
+import { Location, Point } from '../../types/offer';
+import { Pin } from '../../const';
 import 'leaflet/dist/leaflet.css';
-
-type Point = {
-  id: string;
-  location: Location;
-};
 
 type MapProps = {
   city: Location;
@@ -16,14 +11,14 @@ type MapProps = {
   selectedPoint: string | null;
 };
 
-const defaultCustomIcon = new Icon({
-  iconUrl: Pins.Default,
+const DEFAULT_ICON = new Icon({
+  iconUrl: Pin.Default,
   iconSize: [27, 39],
   iconAnchor: [13, 39],
 });
 
-const currentCustomIcon = new Icon({
-  iconUrl: Pins.Active,
+const ACTIVE_ICON = new Icon({
+  iconUrl: Pin.Active,
   iconSize: [27, 39],
   iconAnchor: [13, 39],
 });
@@ -47,8 +42,8 @@ function Map(props: MapProps): JSX.Element {
         marker
           .setIcon(
             selectedPoint !== null && point.id === selectedPoint
-              ? currentCustomIcon
-              : defaultCustomIcon
+              ? ACTIVE_ICON
+              : DEFAULT_ICON
           )
           .addTo(markerLayer);
       });
@@ -62,4 +57,6 @@ function Map(props: MapProps): JSX.Element {
   return <div style={{ height: '100%', width: '100%' }} ref={mapRef}></div>;
 }
 
-export default memo(Map);
+const MemoizedMap = memo(Map);
+
+export default MemoizedMap;

@@ -1,15 +1,15 @@
 import { Offer } from '../types/offer';
-import { SortType } from '../components/sort-options/sort-options';
+import { SortType } from '../const';
 
 function sortOffers(offers: Offer[], sortType: SortType): Offer[] {
   switch (sortType) {
-    case 'Price: low to high':
+    case SortType.PriceLowToHigh:
       return [...offers].sort((a, b) => a.price - b.price);
-    case 'Price: high to low':
+    case SortType.PriceHighToLow:
       return [...offers].sort((a, b) => b.price - a.price);
-    case 'Top rated first':
+    case SortType.TopRated:
       return [...offers].sort((a, b) => b.rating - a.rating);
-    case 'Popular':
+    case SortType.Popular:
     default:
       return offers;
   }
